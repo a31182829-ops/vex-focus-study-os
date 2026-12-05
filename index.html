@@ -3,10 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- VEX cache guard: ask browsers not to reuse a stale HTML shell after a GitHub commit. -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
     <title>VEX.STUDY – AI Study Planner, AI Tutor, Smart Learning &amp; Study OS</title>
     <meta name="description" content="VEX.STUDY is an AI-powered study platform featuring smart planning, AI tutoring, quizzes, flashcards and personalized learning tools for students." />
     <meta name="robots" content="index, follow" />
@@ -17,7 +13,12 @@
     <meta property="og:title" content="VEX.STUDY – AI Study Planner, AI Tutor, Smart Learning &amp; Study OS" />
     <meta property="og:description" content="VEX.STUDY is an AI-powered study platform featuring smart planning, AI tutoring, quizzes, flashcards and personalized learning tools for students." />
     <meta property="og:url" content="https://vexstudyos.vercel.app/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://vexstudyos.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VEX.STUDY – AI study planner, tutor and study OS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://vexstudyos.vercel.app/og-image.png" />
     <meta name="twitter:title" content="VEX.STUDY – AI Study Planner, AI Tutor, Smart Learning &amp; Study OS" />
     <meta name="twitter:description" content="VEX.STUDY is an AI-powered study platform featuring smart planning, AI tutoring, quizzes, flashcards and personalized learning tools for students." />
     <!-- type-lock v4 full-audit 2026-11-10 -->
@@ -2693,7 +2694,7 @@
       ]
     }
     </script>
-    <!-- Styles are loaded by /src/main.ts through src/styles.css. -->
+    <!-- All styles are inline in this file. -->
     <!-- Removed stale Vite bundle reference; bundle is absent from repository. -->
     <!-- Removed stale Vite stylesheet reference; styles are embedded in this standalone page. -->
   </head>
@@ -7352,15 +7353,12 @@ document.addEventListener('visibilitychange', function () {
   async function ai(sys, user, max, st) {
     var eng = window.vexLocalEngine;
     if (!eng) {
-      var b = $('loadLocalAi');
-      if (b && !b.disabled && window.confirm('Llama 3.2 1B is not loaded yet. Load it now? A first-time download can use about 1 GB of data.')) b.click();
-      var t0 = Date.now();
-      while (!window.vexLocalEngine && Date.now() - t0 < 600000) {
-        st.textContent = 'Loading Llama… keep this page open.';
-        await new Promise(function (r) { setTimeout(r, 1000); });
-        var s = $('localAiStatus'); if (s && /^Local AI failed/.test(s.textContent || '')) break;
-      }
-      eng = window.vexLocalEngine;
+      var notLoaded = 'Llama is not loaded. Open Helper → Local AI, tap Load Llama, then try again.';
+      if (typeof window.vexEnsureLlama !== 'function') throw new Error(notLoaded);
+      if (!window.confirm('Llama 3.2 1B is not loaded yet. Load it now? A first-time download can use about 1 GB of data.')) throw new Error(notLoaded);
+      if (st) st.textContent = 'Loading Llama… keep this page open.';
+      /* the loader itself reports failure (no WebGPU, network blocked, cancelled), so this never hangs */
+      eng = await window.vexEnsureLlama();
     }
     if (!eng) throw new Error('Llama is not loaded. Open Helper → Local AI, tap Load Llama, then try again.');
     var r = await eng.chat.completions.create({ messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: 0.2, max_tokens: max, stream: false });
@@ -8198,10 +8196,12 @@ html body .empty-state{border:1px dashed var(--line);border-radius:var(--vx2-r-m
   if (!loadBtn) return;
 
   var MODEL_ID = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
-  var WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm';
+  /* Pinned version: an unpinned CDN URL can change under us and break Local AI. */
+  var WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.79';
   var loading = false;
-  var cancelled = false;
   var engine = null;
+  var pending = null;     /* shared in-flight load, so every caller waits on the same download */
+  var currentRun = null;  /* { cancelled, reject, engine } for the load in progress */
 
   function setStatus(msg) {
     if (statusEl) statusEl.textContent = msg;
@@ -8225,85 +8225,100 @@ html body .empty-state{border:1px dashed var(--line);border-radius:var(--vx2-r-m
     return !!(navigator.gpu);
   }
 
-  async function ensureEngine() {
+  function resetLoadUi() {
+    loading = false;
+    loadBtn.disabled = false;
+    if (cancelBtn) cancelBtn.hidden = true;
+  }
+
+  function ensureEngine() {
     if (engine || window.vexLocalEngine) {
       engine = engine || window.vexLocalEngine;
       window.vexLocalEngine = engine;
-      return engine;
+      return Promise.resolve(engine);
     }
+    if (pending) return pending;
     if (!webgpuOk()) {
-      throw new Error('This browser/device has no WebGPU. Llama cannot run here. Use Chrome/Edge on a supported device, or use Focus Buddy offline helpers.');
+      var noGpu = 'This browser/device has no WebGPU. Llama cannot run here. Use Chrome/Edge on a supported device, or use Focus Buddy offline helpers.';
+      setStatus(noGpu);
+      return Promise.reject(new Error(noGpu));
     }
-    cancelled = false;
+
+    var run = { cancelled: false, reject: null, engine: null };
+    currentRun = run;
     loading = true;
     loadBtn.disabled = true;
     if (cancelBtn) cancelBtn.hidden = false;
     setStatus('Loading WebLLM library…');
 
-    var mod;
-    try {
-      mod = await import(WEBLLM_URL);
-    } catch (e) {
-      loading = false;
-      loadBtn.disabled = false;
-      if (cancelBtn) cancelBtn.hidden = true;
-      throw new Error('Could not load WebLLM (network blocked?). Check connection and try again.');
-    }
-    if (cancelled) {
-      loading = false;
-      loadBtn.disabled = false;
-      if (cancelBtn) cancelBtn.hidden = true;
-      throw new Error('Download cancelled.');
-    }
+    var cancelPromise = new Promise(function (_, reject) { run.reject = reject; });
 
-    var CreateMLCEngine = mod.CreateMLCEngine;
-    if (typeof CreateMLCEngine !== 'function') {
-      loading = false;
-      loadBtn.disabled = false;
-      if (cancelBtn) cancelBtn.hidden = true;
-      throw new Error('WebLLM loaded but CreateMLCEngine is missing. Library format changed.');
-    }
+    var job = (async function () {
+      var mod;
+      try {
+        mod = await import(WEBLLM_URL);
+      } catch (e) {
+        throw new Error('Could not load WebLLM (network blocked?). Check connection and try again.');
+      }
+      if (run.cancelled) throw new Error('Download cancelled.');
+      if (typeof mod.MLCEngine !== 'function' && typeof mod.CreateMLCEngine !== 'function') {
+        throw new Error('WebLLM loaded but its engine is missing. Library format changed.');
+      }
+      setStatus('Downloading Llama 3.2 1B (~1 GB first time). Keep this tab open…');
+      var onProgress = function (p) {
+        if (run.cancelled) return;
+        var text = (p && p.text) ? p.text : '';
+        var frac = p && typeof p.progress === 'number' ? Math.round(p.progress * 100) : null;
+        if (frac != null && text) setStatus(text + ' (' + frac + '%)');
+        else if (text) setStatus(text);
+        else if (frac != null) setStatus('Loading model… ' + frac + '%');
+      };
+      var eng;
+      if (typeof mod.MLCEngine === 'function') {
+        run.engine = new mod.MLCEngine({ initProgressCallback: onProgress });
+        await run.engine.reload(MODEL_ID);
+        eng = run.engine;
+      } else {
+        eng = await mod.CreateMLCEngine(MODEL_ID, { initProgressCallback: onProgress });
+        run.engine = eng;
+      }
+      return eng;
+    })();
 
-    setStatus('Downloading Llama 3.2 1B (~1 GB first time). Keep this tab open…');
-    try {
-      engine = await CreateMLCEngine(MODEL_ID, {
-        initProgressCallback: function (p) {
-          if (cancelled) return;
-          var text = (p && (p.text || p.progress)) ? (p.text || '') : '';
-          var frac = p && typeof p.progress === 'number' ? Math.round(p.progress * 100) : null;
-          if (frac != null && text) setStatus(text + ' (' + frac + '%)');
-          else if (text) setStatus(text);
-          else if (frac != null) setStatus('Loading model… ' + frac + '%');
-        }
-      });
-    } catch (e) {
-      loading = false;
-      loadBtn.disabled = false;
-      if (cancelBtn) cancelBtn.hidden = true;
-      var msg = (e && e.message) ? e.message : String(e);
-      throw new Error('Local AI failed: ' + msg);
-    }
+    /* if the user cancelled, free whatever finishes later and never surface its error */
+    job.then(function (e) {
+      if (run.cancelled && e && e.unload) { try { Promise.resolve(e.unload()).catch(function () {}); } catch (x) {} }
+    }, function () {});
 
-    if (cancelled) {
-      try { if (engine && engine.unload) await engine.unload(); } catch (e) {}
-      engine = null;
-      window.vexLocalEngine = null;
+    pending = Promise.race([job, cancelPromise]).then(function (eng) {
+      if (run.cancelled) throw new Error('Download cancelled.');
+      engine = eng;
+      window.vexLocalEngine = eng;
       loading = false;
-      loadBtn.disabled = false;
+      loadBtn.disabled = true;
+      loadBtn.textContent = 'Llama loaded ✓';
       if (cancelBtn) cancelBtn.hidden = true;
-      throw new Error('Download cancelled.');
-    }
-
-    window.vexLocalEngine = engine;
-    loading = false;
-    loadBtn.disabled = true;
-    loadBtn.textContent = 'Llama loaded ✓';
-    if (cancelBtn) cancelBtn.hidden = true;
-    if (askBtn) askBtn.disabled = false;
-    setStatus('Llama 3.2 1B ready on this device. Your chats stay local.');
-    toast('Llama ready');
-    return engine;
+      if (askBtn) askBtn.disabled = false;
+      setStatus('Llama 3.2 1B ready on this device. Your chats stay local.');
+      toast('Llama ready');
+      return eng;
+    }).catch(function (err) {
+      var msg = (err && err.message) ? err.message : String(err);
+      if (!/cancelled|^Could not load|^This browser|^WebLLM loaded/.test(msg)) msg = 'Local AI failed: ' + msg;
+      setStatus(msg);
+      throw new Error(msg);
+    }).then(function (eng) {
+      pending = null; currentRun = null;
+      return eng;
+    }, function (err) {
+      pending = null; currentRun = null;
+      resetLoadUi();
+      throw err;
+    });
+    return pending;
   }
+
+  window.vexEnsureLlama = ensureEngine;
 
   loadBtn.addEventListener('click', function () {
     if (loading) return;
@@ -8312,20 +8327,21 @@ html body .empty-state{border:1px dashed var(--line);border-radius:var(--vx2-r-m
       if (askBtn) askBtn.disabled = false;
       return;
     }
-    ensureEngine().catch(function (err) {
-      setStatus(err.message || 'Local AI failed.');
+    ensureEngine().catch(function () {
       toast('Llama failed to load');
-      loadBtn.disabled = false;
       loadBtn.textContent = 'Load Llama 3.2 1B locally';
     });
   });
 
   if (cancelBtn) {
     cancelBtn.addEventListener('click', function () {
-      if (!loading) return;
-      cancelled = true;
-      setStatus('Cancelling… reload the page if it stays stuck.');
-      toast('Cancel requested');
+      if (!loading || !currentRun) return;
+      var run = currentRun;
+      run.cancelled = true;
+      setStatus('Cancelling…');
+      try { if (run.engine && run.engine.unload) Promise.resolve(run.engine.unload()).catch(function () {}); } catch (e) {}
+      if (run.reject) run.reject(new Error('Download cancelled.'));
+      toast('Download cancelled');
     });
   }
 
