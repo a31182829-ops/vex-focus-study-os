@@ -45,11 +45,16 @@ const sha = (s) =>
 const BAD =
   /\b(fuck|shit|bitch|cunt|nigg|fag|retard|slut|whore|porn|nude|kill yourself|kys)\w*/i;
 
+function hasPhone(t) {
+  const runs = t.match(/\+?\d[\d\s().-]{7,}\d/g) || [];
+  return runs.some((m) => m.replace(/\D/g, '').length >= 10);
+}
+
 function unsafe(t) {
   return (
     /https?:\/\/|www\.|\b[\w-]+\.(com|net|org|io|ru|xyz|app)\b/i.test(t) ||
     /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) ||
-    /(\+?\d[\d\s().-]{8,}\d)/.test(t) ||
+    hasPhone(t) ||
     /@\w{3,}/.test(t) ||
     BAD.test(t)
   );
@@ -211,7 +216,8 @@ export default async function handler(req, res) {
     }
 
     if (b.action === 'report') {
-      const cur = await r('HGET', H, String(b.id || ''));
+      const rid = String(b.id || '').slice(0, 32);
+      const cur = await r('HGET', H, rid);
 
       if (!cur) {
         return res.status(404).json({
@@ -219,13 +225,13 @@ export default async function handler(req, res) {
         });
       }
 
-      await r('SADD', 'vex:rep:' + b.id, fp);
+      await r('SADD', 'vex:rep:' + rid, fp);
 
-      if ((await r('SCARD', 'vex:rep:' + b.id)) >= HIDE_AT) {
+      if ((await r('SCARD', 'vex:rep:' + rid)) >= HIDE_AT) {
         const v = JSON.parse(cur);
         v.status = 'hidden';
 
-        await r('HSET', H, b.id, JSON.stringify(v));
+        await r('HSET', H, rid, JSON.stringify(v));
       }
 
       return res.json({ ok: true });
@@ -329,20 +335,26 @@ export default async function handler(req, res) {
         ? 'pending'
         : 'published';
 
-    await r(
-      'HSET',
-      H,
-      id,
-      JSON.stringify({
+    try {
+      await r(
+        'HSET',
+        H,
         id,
-        rating,
-        text,
-        name: name || 'Anonymous student',
-        ts: Date.now(),
-        status,
-        tk: sha(token)
-      })
-    );
+        JSON.stringify({
+          id,
+          rating,
+          text,
+          name: name || 'Anonymous student',
+          ts: Date.now(),
+          status,
+          tk: sha(token)
+        })
+      );
+    } catch (saveErr) {
+      // saving failed: release the one-review-per-30-days lock so they can retry
+      try { await r('DEL', 'vex:fp:' + fp); } catch (_) {}
+      throw saveErr;
+    }
 
     return res.json({
       ok: true,
@@ -358,5 +370,4 @@ export default async function handler(req, res) {
       error: 'Something went wrong. Please try again.'
     });
   }
-    }
-          
+}
