@@ -9873,7 +9873,7 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
       var seconds=audio.audio.length/audio.sampling_rate;
       if(seconds>7200)throw new Error('This media is longer than 2 hours. Please split it into shorter parts.');
       setStatus('Transcribing '+Math.max(1,Math.round(seconds/60))+' minute(s). Keep this tab open…');
-      var result=await transcriber(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:false});
+      var result=await transcriber(audio.audio,{sampling_rate:audio.sampling_rate,chunk_length_s:30,stride_length_s:5,return_timestamps:false});
       var transcript=(result&&result.text||'').trim();
       if(!transcript)throw new Error('No speech was detected in this media.');
       output.value=transcript;output.disabled=false;if(importBtn)importBtn.disabled=false;
@@ -9886,7 +9886,7 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
     if(!selected||busy)return;
     var isVideo=selected.type.indexOf('video/')===0||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(selected.name);
     try{await transcribeBlob(selected,selected.name,isVideo);}
-    catch(err){setStatus((err&&err.message?err.message:'Transcription failed.')+' Your file is processed in this browser; VEX does not upload it.');}
+    catch(err){console.error('[VEX speech-to-text]',err);setStatus((err&&err.message?err.message:'Transcription failed.')+' Your file is processed in this browser; VEX does not upload it.');}
   });
 })();
 </script>
