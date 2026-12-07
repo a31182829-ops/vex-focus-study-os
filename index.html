@@ -3047,8 +3047,8 @@
                   <input id="textbookPhoto" type="file" accept="image/*" capture="environment" multiple hidden />
                   <p class="muted small" id="textbookStatus" role="status">Choose notes files or scan textbook photos. OCR runs in your browser; imported text is editable in your notes.</p>
                 </div>
-                <section class="surface" id="youtubeCaptionTool" style="margin-top:14px;padding:16px">
-                  <div class="upload-copy"><strong>▶ Import from YouTube</strong><p class="muted small">Paste a YouTube link to extract its available captions. Videos without captions cannot be imported with this tool.</p></div>
+                <section class="surface" id="youtubeCaptionTool" style="margin-top:14px;padding:18px">
+                  <div class="upload-copy"><strong>▶ Import video or audio</strong><p class="muted small">Use YouTube captions when available, or transcribe an audio/video file locally in your browser when captions are missing.</p></div>
                   <label for="youtubeCaptionUrl" style="display:block;margin-top:12px">YOUTUBE VIDEO LINK</label>
                   <input id="youtubeCaptionUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" style="width:100%;margin:7px 0 10px">
                   <div class="upload-actions" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -3057,7 +3057,18 @@
                   </div>
                   <p class="muted small" id="youtubeCaptionStatus" role="status" aria-live="polite" style="margin-top:10px">Captions only — no audio transcription. The video must have captions available.</p>
                   <label for="youtubeCaptionText" style="display:block;margin-top:10px">EDITABLE CAPTION TEXT</label>
-                  <textarea id="youtubeCaptionText" rows="6" placeholder="Extracted captions will appear here..." style="width:100%;margin-top:7px" disabled></textarea>
+                  <textarea id="youtubeCaptionText" rows="6" placeholder="Extracted captions or transcription will appear here..." style="width:100%;margin-top:7px" disabled></textarea>
+                  <div class="vex-transcribe-divider"><span>OR TRANSCRIBE A FILE</span></div>
+                  <div class="vex-transcribe-panel">
+                    <div class="vex-transcribe-copy"><strong>Local speech-to-text</strong><span>No Llama or API key. A small Whisper model downloads once to your browser when you start.</span></div>
+                    <input id="vexMediaFile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.webm,.mp4,.mov" hidden>
+                    <div class="vex-transcribe-actions">
+                      <label class="btn btn-outline" for="vexMediaFile">Choose audio / video</label>
+                      <button class="btn btn-primary" id="vexTranscribeFile" type="button" disabled>Transcribe file</button>
+                    </div>
+                    <div class="vex-file-name muted small" id="vexMediaFileName">No file selected</div>
+                    <p class="muted small" id="vexTranscribeStatus" role="status" aria-live="polite">Runs on this device. First use downloads the Whisper Tiny model (may be a large download); speed depends on your device.</p>
+                  </div>
                 </section>
                 <div class="generator-footer">
                   <span class="muted small"
@@ -9724,5 +9735,133 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
 })();
 </script>
 
+<style id="vex-media-transcription-styles">
+#youtubeCaptionTool{border:1px solid rgba(234,146,83,.22)!important;border-radius:20px;background:linear-gradient(145deg,rgba(37,26,19,.94),rgba(23,16,12,.98));box-shadow:0 14px 38px rgba(0,0,0,.16)}
+#youtubeCaptionTool>label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#d8a47e}
+#youtubeCaptionTool #youtubeCaptionUrl,#youtubeCaptionTool #youtubeCaptionText{box-sizing:border-box;width:100%;color:#fbf6f1;background:rgba(10,8,7,.58);border:1px solid rgba(234,146,83,.24);border-radius:13px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+#youtubeCaptionTool #youtubeCaptionUrl:focus,#youtubeCaptionTool #youtubeCaptionText:focus{border-color:#ea9253;background:rgba(18,13,10,.96);box-shadow:0 0 0 3px rgba(234,146,83,.13)}
+#youtubeCaptionTool #youtubeCaptionText{min-height:130px;line-height:1.6;resize:vertical}
+#youtubeCaptionTool .vex-transcribe-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#a99b90;font-size:9px;font-weight:800;letter-spacing:.16em}
+#youtubeCaptionTool .vex-transcribe-divider:before,#youtubeCaptionTool .vex-transcribe-divider:after{content:"";height:1px;flex:1;background:rgba(234,146,83,.17)}
+#youtubeCaptionTool .vex-transcribe-panel{padding:15px;border:1px solid rgba(234,146,83,.16);border-radius:15px;background:linear-gradient(135deg,rgba(234,146,83,.075),rgba(255,255,255,.018))}
+#youtubeCaptionTool .vex-transcribe-copy strong,#youtubeCaptionTool .vex-transcribe-copy span{display:block}
+#youtubeCaptionTool .vex-transcribe-copy strong{font-size:13px;color:#f7e7dc}
+#youtubeCaptionTool .vex-transcribe-copy span{margin-top:4px;color:#b9aaa0;font-size:11px;line-height:1.5}
+#youtubeCaptionTool .vex-transcribe-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+#youtubeCaptionTool .vex-transcribe-actions>*{flex:1 1 150px;text-align:center;justify-content:center}
+#youtubeCaptionTool .vex-file-name{margin-top:9px;overflow-wrap:anywhere}
+#youtubeCaptionTool button:disabled{opacity:.48;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){#youtubeCaptionTool *{transition:none!important}}
+</style>
+
+<script id="vex-local-media-transcription">
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var fileInput=$('vexMediaFile'), fileName=$('vexMediaFileName');
+  var runBtn=$('vexTranscribeFile'), status=$('vexTranscribeStatus');
+  var output=$('youtubeCaptionText'), importBtn=$('importYoutubeCaptions');
+  if(!fileInput||!runBtn||!status||!output) return;
+  var selected=null, asr=null, loading=null;
+  fileInput.addEventListener('change',function(){
+    selected=fileInput.files&&fileInput.files[0]||null;
+    fileName.textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB':'No file selected';
+    runBtn.disabled=!selected;
+  });
+  function setStatus(msg){status.textContent=msg;}
+  async function loadModel(){
+    if(asr) return asr;
+    if(loading) return loading;
+    loading=(async function(){
+      setStatus('Loading speech recognition engine…');
+      var mod=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+      var device='wasm';
+      try{if(navigator.gpu){var adapter=await navigator.gpu.requestAdapter();if(adapter)device='webgpu';}}catch(e){}
+      setStatus('Downloading Whisper Tiny model for this device. Keep this page open…');
+      asr=await mod.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{
+        device:device,
+        dtype:device==='webgpu'?'fp16':'q8',
+        progress_callback:function(x){
+          if(x&&x.status==='progress'&&x.file&&typeof x.progress==='number')
+            setStatus('Downloading model: '+Math.round(x.progress)+'% · '+x.file);
+          else if(x&&x.status==='done') setStatus('Preparing speech recognition…');
+        }
+      });
+      return asr;
+    })();
+    try{return await loading;}finally{loading=null;}
+  }
+  function videoToAudio(file){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file), video=document.createElement('video');
+      video.preload='auto';video.playsInline=true;video.muted=false;video.src=url;
+      var stream=null, recorder=null, chunks=[];
+      function cleanup(){try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
+      video.onloadedmetadata=function(){
+        var capture=video.captureStream||video.mozCaptureStream;
+        if(!capture){cleanup();reject(new Error('This browser cannot extract audio from video files. Please export the video audio as MP3 or WAV and upload that file.'));return;}
+        try{
+          stream=capture.call(video);
+          var tracks=stream.getAudioTracks();
+          if(!tracks.length){cleanup();reject(new Error('No audio track was found in this video.'));return;}
+          var audioStream=new MediaStream(tracks);
+          var mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+          recorder=new MediaRecorder(audioStream,{mimeType:mime});
+          recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+          recorder.onerror=function(){cleanup();reject(new Error('Could not read the video audio. Try uploading an MP3 or WAV audio file.'));};
+          recorder.onstop=function(){var blob=new Blob(chunks,{type:'audio/webm'});cleanup();resolve(blob);};
+          recorder.start(500);
+          video.play().catch(function(){cleanup();reject(new Error('Video playback was blocked. Try uploading its audio as MP3 or WAV.'));});
+          video.onended=function(){if(recorder&&recorder.state!=='inactive')recorder.stop();};
+          video.ontimeupdate=function(){if(video.duration&&video.currentTime>=video.duration-.15&&recorder&&recorder.state!=='inactive')recorder.stop();};
+        }catch(e){cleanup();reject(e);}
+      };
+      video.onerror=function(){cleanup();reject(new Error('This video format could not be opened. Try MP4 or upload audio separately.'));};
+      video.load();
+    });
+  }
+  async function decodeAudio(blob){
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) throw new Error('Audio processing is not supported by this browser.');
+    var ctx=new Ctx();
+    try{
+      var buf=await blob.arrayBuffer();
+      var decoded=await ctx.decodeAudioData(buf);
+      var channel=decoded.getChannelData(0);
+      var targetRate=16000, ratio=decoded.sampleRate/targetRate;
+      var length=Math.floor(channel.length/ratio), mono=new Float32Array(length);
+      for(var i=0;i<length;i++) mono[i]=channel[Math.floor(i*ratio)];
+      return {audio:mono,sampling_rate:targetRate};
+    }finally{try{await ctx.close();}catch(e){}}
+  }
+  runBtn.addEventListener('click',async function(){
+    if(!selected)return;
+    if(selected.size>250*1024*1024){setStatus('File is over 250 MB. Please choose a smaller file.');return;}
+    runBtn.disabled=true;fileInput.disabled=true;
+    if(importBtn)importBtn.disabled=true;
+    try{
+      var transcriber=await loadModel(), media=selected;
+      if(selected.type.indexOf('video/')===0||/\.(mp4|mov|m4v|webm|mkv)$/i.test(selected.name)){
+        setStatus('Extracting the audio track from your video…');
+        media=await videoToAudio(selected);
+      }
+      setStatus('Preparing audio for transcription…');
+      var audio=await decodeAudio(media);
+      if(!audio.audio.length)throw new Error('No audio could be decoded from this file.');
+      var seconds=audio.audio.length/audio.sampling_rate;
+      if(seconds>7200)throw new Error('This file is longer than 2 hours. Please split it into shorter parts.');
+      setStatus('Transcribing '+Math.round(seconds/60)+' minute(s). Keep this tab open…');
+      var result=await transcriber(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:false});
+      var transcript=(result&&result.text||'').trim();
+      if(!transcript)throw new Error('No speech was detected in this file.');
+      output.value=transcript;output.disabled=false;
+      if(importBtn)importBtn.disabled=false;
+      setStatus('Transcription complete. Review the text above, edit if needed, then tap Import into notes.');
+    }catch(err){
+      setStatus((err&&err.message?err.message:'Transcription failed.')+' Your file is processed in this browser; no VEX upload is used.');
+    }finally{runBtn.disabled=!selected;fileInput.disabled=false;}
+  });
+})();
+</script>
 </body>
 </html>
