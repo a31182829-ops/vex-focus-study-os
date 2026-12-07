@@ -2,6 +2,9 @@
   "name": "vex-focus",
   "private": true,
   "version": "1.0.0",
+  "description": "VEX.STUDY – a study app with an in-browser Llama 3.2 helper",
+  "license": "MIT",
+  "author": "Aadi",
   "type": "module",
   "scripts": {
     "dev": "vite",

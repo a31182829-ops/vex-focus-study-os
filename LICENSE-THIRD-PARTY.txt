@@ -236,3 +236,29 @@ https://www.llama.com/llama3_2/use-policy
 The Llama 3.2 Community License and Acceptable Use Policy govern use of the Llama 3.2 model materials. This notice is informational and does not replace reviewing and complying with the full agreement and policy. The MLC AI conversion, WebLLM runtime, tokenizer, configuration, and hosted model artifacts may have additional applicable notices or terms; verify the exact artifacts and their licenses before redistribution or commercial use.
 
 This notice is informational and is not legal advice.
+
+================================================================================
+PDF.JS
+
+VEX.STUDY reads text from PDF files in the browser with pdf.js, which is loaded
+at runtime from cdnjs (https://cdnjs.cloudflare.com), not bundled in this repository.
+Project: https://github.com/mozilla/pdf.js
+License: Apache License, Version 2.0 (full text above and at
+http://www.apache.org/licenses/LICENSE-2.0)
+Copyright Mozilla Foundation and the pdf.js contributors.
+
+================================================================================
+FONTS
+
+VEX.STUDY loads the DM Sans and Space Grotesk fonts from Google Fonts at runtime
+(https://fonts.google.com). They are not bundled in this repository. Both are
+licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org), with copyright held by their respective authors.
+
+================================================================================
+VEX.STUDY'S OWN LICENSE
+
+The VEX.STUDY source code itself is licensed under the MIT License (see the
+LICENSE file). The VEX.STUDY name, logo and intro videos are not covered by it.
+
+This notice is informational and is not legal advice.
