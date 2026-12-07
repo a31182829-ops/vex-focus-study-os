@@ -3044,9 +3044,21 @@
                   <div class="upload-copy"><strong>Scan a textbook page</strong><p class="muted small">Upload a clear photo of a page. VEX will extract the text so you can make notes and recall cards.</p></div>
                   <div class="upload-actions"><label class="btn btn-primary upload-button" for="notesFile">↥ Upload notes file</label><label class="btn btn-outline upload-button" for="textbookPhoto">Scan with camera</label></div>
                   <input id="notesFile" type="file" accept=".txt,.md,.csv,.pdf,text/plain,text/markdown,text/csv,application/pdf" multiple hidden />
-                  <input id="textbookPhoto" type="file" accept="image/*" capture="environment" hidden />
-                  <p class="muted small" id="textbookStatus" role="status">Choose one or more TXT, MD, CSV or text-based PDF files. You can add more files later; imported notes are combined, not replaced.</p>
+                  <input id="textbookPhoto" type="file" accept="image/*" capture="environment" multiple hidden />
+                  <p class="muted small" id="textbookStatus" role="status">Choose notes files or scan textbook photos. OCR runs in your browser; imported text is editable in your notes.</p>
                 </div>
+                <section class="surface" id="youtubeCaptionTool" style="margin-top:14px;padding:16px">
+                  <div class="upload-copy"><strong>▶ Import from YouTube</strong><p class="muted small">Paste a YouTube link to extract its available captions. Videos without captions cannot be imported with this tool.</p></div>
+                  <label for="youtubeCaptionUrl" style="display:block;margin-top:12px">YOUTUBE VIDEO LINK</label>
+                  <input id="youtubeCaptionUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" style="width:100%;margin:7px 0 10px">
+                  <div class="upload-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-primary" id="getYoutubeCaptions" type="button">Get captions</button>
+                    <button class="btn btn-outline" id="importYoutubeCaptions" type="button" disabled>Import into notes</button>
+                  </div>
+                  <p class="muted small" id="youtubeCaptionStatus" role="status" aria-live="polite" style="margin-top:10px">Captions only — no audio transcription. The video must have captions available.</p>
+                  <label for="youtubeCaptionText" style="display:block;margin-top:10px">EDITABLE CAPTION TEXT</label>
+                  <textarea id="youtubeCaptionText" rows="6" placeholder="Extracted captions will appear here..." style="width:100%;margin-top:7px" disabled></textarea>
+                </section>
                 <div class="generator-footer">
                   <span class="muted small"
                     >Definitions and facts become question cards.</span
@@ -3547,7 +3559,7 @@
               <section class="terms-section"><h3>06 · Features and Updates</h3><p>VEX.STUDY may receive updates, improvements, new features or changes over time. Some features may occasionally be unavailable.</p></section>
               <section class="terms-section"><h3>07 · Copyright</h3><p>Please respect the copyright of textbooks, notes, images and other educational materials. Do not redistribute copyrighted materials without permission.</p></section>
               <section class="terms-section"><h3>08 · Agreement Changes</h3><p>These terms may be updated as VEX.STUDY develops. The latest version will be available on this page.</p></section>
-              <section class="terms-section" id="privacySection"><h3>09 · Privacy Policy</h3><p><em>Last updated December 6, 2026. Also available as a web page at <a href="/privacy">vexstudyos.vercel.app/privacy</a>.</em></p><p style="margin-top:10px"><strong>The short version.</strong> There is no account, no ads, and we do not sell or share your information. Your study data stays in your browser on your own device. We only hold information if you post a public review or send us an email.</p><p style="margin-top:10px"><strong>Who runs VEX.STUDY.</strong> VEX.STUDY is an independent project made and run by Aadi (&ldquo;we&rdquo;, &ldquo;us&rdquo;). For any privacy question or request, email <a href="mailto:vexstudyos@gmail.com">vexstudyos@gmail.com</a>.</p><p style="margin-top:10px"><strong>What stays on your device.</strong> Your notes, flashcards, planner tasks, review topics, quiz scores, progress, colour theme, the optional name you type in the menu, and your settings are saved in your browser&rsquo;s local storage on this device. They are not sent to our servers and we cannot see them. Clearing your browser&rsquo;s site data deletes them. Backup files you export stay wherever you save them.</p><p style="margin-top:10px"><strong>Local AI (Llama 3.2).</strong> Llama runs in your browser. Your notes and questions are processed on your device and are not sent to us or to an AI company. The first time you load it, the AI library and the model files (about 1 GB) are downloaded from public hosts such as jsDelivr, Hugging Face and GitHub, which can see your IP address and browser details like any website you visit. Llama is made by Meta and is used under the Llama 3.2 Community License.</p><p style="margin-top:10px"><strong>PDFs, files and photos.</strong> Text files and PDFs you add are read inside your browser and are not uploaded to us. PDF reading uses the pdf.js library, which is loaded from cdnjs (Cloudflare). Photo scanning is not available at the moment, so photos are not processed or sent anywhere.</p><p style="margin-top:10px"><strong>Public reviews (only if you post one).</strong> If you leave a review, we store your star rating, review text, optional display name and the date. Reviews are public, so please do not include your full name, school, phone number or email in one.</p><p style="margin-top:10px">To limit spam and duplicate reviews we also store a one-way scrambled code (a salted hash) made from your connection and browser type. We do not store your IP address itself. These codes expire after 1 hour for rate limiting and after 30 days for the one-review limit, and the codes of people who report a review are kept with that review&rsquo;s report record.</p><p style="margin-top:10px">A random delete code is saved on your device so you can delete your own review. Reviews are kept in a hosted database service (Upstash Redis) and may be hidden after reports or moderation.</p><p style="margin-top:10px"><strong>Hosting, visit statistics and fonts.</strong> VEX.STUDY is hosted on Vercel, which, like any web host, processes standard technical information (such as IP address, browser and pages requested) to deliver and secure the site. We use Vercel Web Analytics and Speed Insights to count visits and measure page speed (pages viewed, device type, country). They do not receive your notes, flashcards or scores. Page fonts are loaded from Google Fonts, so Google can see your IP address and browser when they load. The handwriting fonts for the Paper Notes tool are loaded from Google Fonts only when you use that tool.</p><p style="margin-top:10px"><strong>Cookies and ads.</strong> We do not use advertising or tracking cookies, we do not show ads, and we do not sell or share your information for advertising. VEX.STUDY uses your browser&rsquo;s local storage only for the features described above.</p><p style="margin-top:10px"><strong>Emails you send us.</strong> If you email <a href="mailto:vexstudyos@gmail.com">vexstudyos@gmail.com</a>, we receive your email address and message through Gmail and use them only to reply and to improve VEX.STUDY. Please never send passwords or private login details. We keep emails only as long as needed for support or security follow-up.</p><p style="margin-top:10px"><strong>Students and children.</strong> VEX.STUDY is built for students, including people under 18. It does not ask for an account, an email address or your age. If you are under 18, please ask a parent, guardian or teacher before posting a review or emailing us. A parent or guardian can email us to have a review or message removed.</p><p style="margin-top:10px"><strong>Your choices and rights.</strong> You can delete your on-device data at any time by clearing site data in your browser. You can delete your own review from the Reviews page on the device you posted it from, or email us the review text and we will remove it. You can email us to ask what we hold about you, or to have it corrected or deleted.</p><p style="margin-top:10px">Depending on where you live, for example under India&rsquo;s Digital Personal Data Protection Act, 2023 or the EU&rsquo;s GDPR, you may have additional rights. Email us and we will respond as the law requires.</p><p style="margin-top:10px"><strong>Security and where data goes.</strong> The site is served over HTTPS and review administration is protected by a secret token. No online service is perfectly secure, and we make no claim that VEX.STUDY is certified or verified by any third party. Services we rely on (Vercel, Upstash, Google, Cloudflare, jsDelivr, Hugging Face and GitHub) may process data in countries other than yours.</p><p style="margin-top:10px"><strong>Changes to this policy.</strong> We may update this policy as VEX.STUDY changes. The date at the top shows when it was last updated, and the latest version is always at vexstudyos.vercel.app/privacy and in the app under Terms &amp; Agreement.</p></section>
+              <section class="terms-section" id="privacySection"><h3>09 · Privacy Policy</h3><p><em>Last updated December 6, 2026. Also available as a web page at <a href="/privacy">vexstudyos.vercel.app/privacy</a>.</em></p><p style="margin-top:10px"><strong>The short version.</strong> There is no account, no ads, and we do not sell or share your information. Your study data stays in your browser on your own device. We only hold information if you post a public review or send us an email.</p><p style="margin-top:10px"><strong>Who runs VEX.STUDY.</strong> VEX.STUDY is an independent project made and run by Aadi (&ldquo;we&rdquo;, &ldquo;us&rdquo;). For any privacy question or request, email <a href="mailto:vexstudyos@gmail.com">vexstudyos@gmail.com</a>.</p><p style="margin-top:10px"><strong>What stays on your device.</strong> Your notes, flashcards, planner tasks, review topics, quiz scores, progress, colour theme, the optional name you type in the menu, and your settings are saved in your browser&rsquo;s local storage on this device. They are not sent to our servers and we cannot see them. Clearing your browser&rsquo;s site data deletes them. Backup files you export stay wherever you save them.</p><p style="margin-top:10px"><strong>Local AI (Llama 3.2).</strong> Llama runs in your browser. Your notes and questions are processed on your device and are not sent to us or to an AI company. The first time you load it, the AI library and the model files (about 1 GB) are downloaded from public hosts such as jsDelivr, Hugging Face and GitHub, which can see your IP address and browser details like any website you visit. Llama is made by Meta and is used under the Llama 3.2 Community License.</p><p style="margin-top:10px"><strong>PDFs, files and photos.</strong> Text files and PDFs you add are read inside your browser and are not uploaded to us. PDF reading uses the pdf.js library, which is loaded from cdnjs (Cloudflare). Photo scanning uses Tesseract.js in your browser. Photos are processed locally and are not uploaded to VEX; the OCR engine and language data are downloaded from jsDelivr on first use.</p><p style="margin-top:10px"><strong>YouTube captions.</strong> If you use the YouTube caption importer, the video ID from the link is sent to the VEX.STUDY server so it can request captions that YouTube makes available. The returned caption text is shown in your browser; it is not saved by VEX.STUDY unless you choose to add it to your on-device notes.</p><p style="margin-top:10px"><strong>Public reviews (only if you post one).</strong> If you leave a review, we store your star rating, review text, optional display name and the date. Reviews are public, so please do not include your full name, school, phone number or email in one.</p><p style="margin-top:10px">To limit spam and duplicate reviews we also store a one-way scrambled code (a salted hash) made from your connection and browser type. We do not store your IP address itself. These codes expire after 1 hour for rate limiting and after 30 days for the one-review limit, and the codes of people who report a review are kept with that review&rsquo;s report record.</p><p style="margin-top:10px">A random delete code is saved on your device so you can delete your own review. Reviews are kept in a hosted database service (Upstash Redis) and may be hidden after reports or moderation.</p><p style="margin-top:10px"><strong>Hosting, visit statistics and fonts.</strong> VEX.STUDY is hosted on Vercel, which, like any web host, processes standard technical information (such as IP address, browser and pages requested) to deliver and secure the site. We use Vercel Web Analytics and Speed Insights to count visits and measure page speed (pages viewed, device type, country). They do not receive your notes, flashcards or scores. Page fonts are loaded from Google Fonts, so Google can see your IP address and browser when they load. The handwriting fonts for the Paper Notes tool are loaded from Google Fonts only when you use that tool.</p><p style="margin-top:10px"><strong>Cookies and ads.</strong> We do not use advertising or tracking cookies, we do not show ads, and we do not sell or share your information for advertising. VEX.STUDY uses your browser&rsquo;s local storage only for the features described above.</p><p style="margin-top:10px"><strong>Emails you send us.</strong> If you email <a href="mailto:vexstudyos@gmail.com">vexstudyos@gmail.com</a>, we receive your email address and message through Gmail and use them only to reply and to improve VEX.STUDY. Please never send passwords or private login details. We keep emails only as long as needed for support or security follow-up.</p><p style="margin-top:10px"><strong>Students and children.</strong> VEX.STUDY is built for students, including people under 18. It does not ask for an account, an email address or your age. If you are under 18, please ask a parent, guardian or teacher before posting a review or emailing us. A parent or guardian can email us to have a review or message removed.</p><p style="margin-top:10px"><strong>Your choices and rights.</strong> You can delete your on-device data at any time by clearing site data in your browser. You can delete your own review from the Reviews page on the device you posted it from, or email us the review text and we will remove it. You can email us to ask what we hold about you, or to have it corrected or deleted.</p><p style="margin-top:10px">Depending on where you live, for example under India&rsquo;s Digital Personal Data Protection Act, 2023 or the EU&rsquo;s GDPR, you may have additional rights. Email us and we will respond as the law requires.</p><p style="margin-top:10px"><strong>Security and where data goes.</strong> The site is served over HTTPS and review administration is protected by a secret token. No online service is perfectly secure, and we make no claim that VEX.STUDY is certified or verified by any third party. Services we rely on (Vercel, Upstash, Google, Cloudflare, jsDelivr, Hugging Face and GitHub) may process data in countries other than yours.</p><p style="margin-top:10px"><strong>Changes to this policy.</strong> We may update this policy as VEX.STUDY changes. The date at the top shows when it was last updated, and the latest version is always at vexstudyos.vercel.app/privacy and in the app under Terms &amp; Agreement.</p></section>
               <section class="terms-section" id="ownershipSection"><h3>10 · Ownership &amp; Support</h3><p><strong>Ownership.</strong> VEX.STUDY, including its name, design and code, is created and owned by Aadi. &copy; 2026 Aadi. The notes, flashcards and files you add are yours, and we claim no rights over them.</p><p style="margin-top:10px"><strong>Open source.</strong> The VEX.STUDY source code is released under the MIT License: you may use, copy and modify it as long as you keep the copyright and licence notice. The VEX.STUDY name, logo and intro videos are not covered by that licence. Third-party tools and models, such as WebLLM, pdf.js and Llama 3.2, keep their own licences (see LICENSE-THIRD-PARTY.txt in the project files).</p><p style="margin-top:10px"><strong>Independent project.</strong> VEX.STUDY is an independent project. It is not affiliated with, endorsed by or sponsored by Meta, Vercel, Google or VEX Robotics. Llama is a model made by Meta and is used under its own licence.</p><p style="margin-top:10px"><strong>Support.</strong> Support is by email at <a href="mailto:vexstudyos@gmail.com">vexstudyos@gmail.com</a> for bugs, feedback, feature ideas, privacy requests and security reports. Please include your device, browser, what happened and a screenshot if you can, and never include passwords. Please report security problems privately by email rather than posting them publicly.</p><p style="margin-top:10px">VEX.STUDY is run by one person, so we reply as soon as we can. There is no phone or live-chat support.</p></section>
               <section class="terms-section"><h3>11 · Final Note</h3><p>VEX.STUDY is built to make studying simpler, smarter and more organized. Thank you for being part of the VEX.STUDY learning community.</p></section>
             </div>
@@ -8178,12 +8190,10 @@ html body .empty-state{border:1px dashed var(--line);border-radius:var(--vx2-r-m
     next();
   });
 
-  /* Photo OCR: load Tesseract only when a photo is selected.
-     This is independent of the optional local Llama/WebLLM model. */
-  var TESSERACT_VERSION = '5.1.1';
-  var TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + TESSERACT_VERSION;
-  var TESSERACT_SRC = TESSERACT_CDN + '/dist/tesseract.min.js';
+  /* Advanced local OCR: Tesseract.js + image enhancement. No image is uploaded. */
+  var TESSERACT_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   var tesseractReady = null;
+  var ocrWorker = null;
   var ocrBusy = false;
 
   function loadTesseract() {
@@ -8193,84 +8203,141 @@ html body .empty-state{border:1px dashed var(--line);border-radius:var(--vx2-r-m
       var script = document.createElement('script');
       script.src = TESSERACT_SRC;
       script.async = true;
-      script.crossOrigin = 'anonymous';
       script.onload = function () {
-        if (window.Tesseract && window.Tesseract.createWorker) resolve(window.Tesseract);
-        else {
-          tesseractReady = null;
-          reject(new Error('OCR engine loaded but its API was unavailable.'));
-        }
+        if (window.Tesseract) resolve(window.Tesseract);
+        else reject(new Error('OCR engine did not initialise'));
       };
       script.onerror = function () {
         tesseractReady = null;
-        reject(new Error('Could not load the OCR engine. Check your internet connection or CDN access and try again.'));
+        reject(new Error('Could not load OCR engine. Check your internet connection and try again.'));
       };
       document.head.appendChild(script);
     });
     return tesseractReady;
   }
 
-  function appendRecognizedText(text, fileName) {
-    var cleaned = String(text || '').replace(/[\t ]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    if (!cleaned) throw new Error('No readable text was found. Try a clearer, well-lit photo.');
-    var heading = '// --- OCR: ' + (fileName || 'textbook photo').replace(/[\r\n]/g, ' ') + ' ---\n';
-    notesInput.value = notesInput.value.trim()
-      ? notesInput.value.trim() + '\n\n' + heading + cleaned
-      : heading + cleaned;
-    try { notesInput.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
-    if (featEl) {
-      featEl.textContent = 'Notes loaded (' + notesInput.value.length + ' chars). Ready for flashcards, quizzes and study help.';
+  function enhanceForOcr(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxSide = 2600;
+          var scale = Math.min(2.2, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          scale = Math.max(1, scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.naturalWidth * scale);
+          canvas.height = Math.round(img.naturalHeight * scale);
+          var ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          var frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          var d = frame.data;
+          var sum = 0, count = 0;
+          for (var i = 0; i < d.length; i += 16) {
+            sum += (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114);
+            count++;
+          }
+          var mean = sum / Math.max(1, count);
+          var contrast = mean < 115 ? 1.32 : 1.18;
+          var threshold = mean < 115 ? 145 : 178;
+          for (var j = 0; j < d.length; j += 4) {
+            var gray = d[j] * .299 + d[j + 1] * .587 + d[j + 2] * .114;
+            gray = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+            /* Keep antialiasing around glyph edges; avoid harsh binarisation. */
+            if (gray < threshold - 28) gray *= .78;
+            d[j] = d[j + 1] = d[j + 2] = gray;
+          }
+          ctx.putImageData(frame, 0, 0);
+          canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (blob) resolve(blob);
+            else reject(new Error('Could not prepare this image'));
+          }, 'image/png');
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('This image could not be opened')); };
+      img.src = url;
+    });
+  }
+
+  function getOcrWorker() {
+    if (ocrWorker) return Promise.resolve(ocrWorker);
+    return loadTesseract().then(function (Tesseract) {
+      return Tesseract.createWorker('eng', 1, {
+        logger: function (m) {
+          if (m && m.status === 'recognizing text' && m.progress != null) {
+            setStatus('Recognising text… ' + Math.round(m.progress * 100) + '%', 'loading');
+          }
+        }
+      });
+    }).then(function (worker) {
+      ocrWorker = worker;
+      return worker.setParameters({
+        preserve_interword_spaces: '1',
+        tessedit_pageseg_mode: '6'
+      }).then(function () { return worker; });
+    });
+  }
+
+  function runPhotoOcr(files) {
+    if (ocrBusy) { toast('A scan is already running'); return; }
+    ocrBusy = true;
+    var images = files.filter(function (f) { return /^image\//i.test(f.type) || /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(f.name || ''); });
+    if (!images.length) {
+      ocrBusy = false;
+      setStatus('Please choose an image file (JPG, PNG or WebP).', 'error');
+      return;
     }
+    var results = [];
+    var index = 0;
+    setStatus('Starting advanced OCR… the first run downloads the OCR engine and English language data.', 'loading');
+    getOcrWorker().then(function workerReady() {
+      function nextImage() {
+        if (index >= images.length) {
+          var combined = results.join('\n\n');
+          if (!combined.trim()) {
+            setStatus('No readable text found. Try a sharper, brighter photo with the full page in frame.', 'error');
+            toast('No text detected');
+          } else {
+            var existing = notesInput.value.trim();
+            notesInput.value = existing ? existing + '\n\n' + combined : combined;
+            try { notesInput.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+            setStatus('OCR complete: scanned ' + images.length + ' image' + (images.length === 1 ? '' : 's') + '. Check the extracted text in Your Notes.', 'success');
+            if (featEl) featEl.textContent = 'Notes loaded (' + notesInput.value.length + ' chars). Ready for flashcards, quizzes and study help.';
+            toast('Text extracted and added to notes');
+          }
+          ocrBusy = false;
+          return;
+        }
+        var file = images[index++];
+        setStatus('Preparing page ' + index + ' of ' + images.length + ': ' + (file.name || 'photo'), 'loading');
+        enhanceForOcr(file).then(function (prepared) {
+          return ocrWorker.recognize(prepared);
+        }).then(function (result) {
+          var text = result && result.data && result.data.text ? result.data.text.trim() : '';
+          if (text) results.push('--- ' + (file.name || ('Page ' + index)) + ' ---\n' + text);
+          nextImage();
+        }).catch(function (err) {
+          results.push('--- ' + (file.name || 'Image') + ' ---\n[Could not read this image: ' + (err.message || 'OCR error') + ']');
+          nextImage();
+        });
+      }
+      nextImage();
+    }).catch(function (err) {
+      ocrBusy = false;
+      setStatus(err && err.message ? err.message : 'OCR could not start. Please try again.', 'error');
+      toast('OCR could not start');
+    });
   }
 
   if (photoInput) {
     photoInput.addEventListener('change', function () {
-      var photo = photoInput.files && photoInput.files[0];
+      var selected = Array.prototype.slice.call(photoInput.files || []);
       photoInput.value = '';
-      if (!photo) return;
-      if (!/^image\//i.test(photo.type || '') && !/\.(png|jpe?g|webp|bmp|gif|tiff?)$/i.test(photo.name || '')) {
-        setStatus('Please choose a photo image (JPG, PNG or WEBP).', 'error');
-        return;
-      }
-      if (ocrBusy) {
-        setStatus('A photo is already being scanned. Please wait…', 'loading');
-        return;
-      }
-      ocrBusy = true;
-      setStatus('Loading OCR engine…', 'loading');
-      loadTesseract().then(function (Tesseract) {
-        setStatus('Scanning ' + (photo.name || 'photo') + '… this may take a little while on mobile.', 'loading');
-        return Tesseract.createWorker('eng', 1, {
-          workerPath: TESSERACT_CDN + '/dist/worker.min.js',
-          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
-          langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-          logger: function (m) {
-            if (!m || !m.status) return;
-            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-              setStatus('Reading text… ' + Math.round(m.progress * 100) + '%', 'loading');
-            }
-          }
-        }).then(function (worker) {
-          return worker.recognize(photo).then(function (result) {
-            return worker.terminate().then(function () { return result; });
-          }, function (err) {
-            return worker.terminate().catch(function () {}).then(function () { throw err; });
-          });
-        });
-      }).then(function (result) {
-        var text = result && result.data ? result.data.text : '';
-        appendRecognizedText(text, photo.name);
-        setStatus('Photo scanned successfully. Extracted text was added to your notes.', 'success');
-        toast('Photo text added to notes');
-      }).catch(function (err) {
-        var message = err && err.message ? err.message : 'Photo scan failed.';
-        setStatus(message + ' You can retry or paste the text manually.', 'error');
-        toast('Could not scan this photo');
-      }).then(function () {
-        ocrBusy = false;
-      }, function () {
-        ocrBusy = false;
-      });
+      if (selected.length) runPhotoOcr(selected);
     });
   }
 })();
@@ -9585,5 +9652,77 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
 .vex-own-note { margin: 0 0 12px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
 .terms-section a { color: inherit; font-weight: 700; text-underline-offset: 2px; }
 </style>
+
+<script id="vex-youtube-caption-import">
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var urlInput = $('youtubeCaptionUrl');
+  var getBtn = $('getYoutubeCaptions');
+  var importBtn = $('importYoutubeCaptions');
+  var output = $('youtubeCaptionText');
+  var status = $('youtubeCaptionStatus');
+  if (!urlInput || !getBtn || !output || !status) return;
+
+  function videoId(value) {
+    try {
+      var u = new URL(value.trim());
+      var host = u.hostname.replace(/^www\./, '').toLowerCase();
+      if (host === 'youtu.be') return u.pathname.split('/').filter(Boolean)[0] || '';
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
+        if (u.pathname === '/watch') return u.searchParams.get('v') || '';
+        var m = u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/);
+        return m ? m[1] : '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  getBtn.addEventListener('click', async function () {
+    var id = videoId(urlInput.value);
+    if (!id || !/^[\w-]{11}$/.test(id)) {
+      status.textContent = 'Enter a valid YouTube video link.';
+      return;
+    }
+    getBtn.disabled = true;
+    importBtn.disabled = true;
+    output.disabled = true;
+    output.value = '';
+    status.textContent = 'Checking the video for available captions…';
+    try {
+      var response = await fetch('/api/youtube-transcript', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoId: id })
+      });
+      var data = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(data.error || 'Could not retrieve captions for this video.');
+      var transcript = (data.transcript || '').trim();
+      if (!transcript) throw new Error('No readable captions were found for this video.');
+      output.value = transcript;
+      output.disabled = false;
+      importBtn.disabled = false;
+      status.textContent = 'Captions loaded (' + (data.language || 'language not specified') + '). Review and edit them, then import into notes.';
+    } catch (err) {
+      status.textContent = err && err.message ? err.message : 'Caption import failed. Try another video.';
+    } finally {
+      getBtn.disabled = false;
+    }
+  });
+
+  importBtn.addEventListener('click', function () {
+    var transcript = output.value.trim();
+    var notes = $('notesInput');
+    if (!transcript || !notes) {
+      status.textContent = 'There is no caption text to import yet.';
+      return;
+    }
+    notes.value = notes.value.trim() ? notes.value.trim() + '\n\n' + transcript : transcript;
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    status.textContent = 'Captions added to your notes. You can now make flashcards or quizzes.';
+    notes.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+})();
+</script>
+
 </body>
 </html>
