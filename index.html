@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- VEX.STUDY - Copyright (c) 2026 Aadi. Source code released under the MIT License (see LICENSE). Name, logo and videos are not covered. Third-party notices: LICENSE-THIRD-PARTY.txt -->
+<!-- VEX.STUDY - Copyright (c) 2026 Aadi. Source code released under the MIT License (see LICENSE). Name, logo and videos are not covered. Third-party notices: LICENSE-THIRD-PARTY.txt; Apache-2.0 text: LICENSE-APACHE-2.0.txt -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -3048,19 +3048,19 @@
                   <p class="muted small" id="textbookStatus" role="status">Choose notes files or scan textbook photos. OCR runs in your browser; imported text is editable in your notes.</p>
                 </div>
                 <section class="surface" id="youtubeCaptionTool" style="margin-top:14px;padding:18px">
-                  <div class="upload-copy"><strong>▶ Import video or audio</strong><p class="muted small">Use YouTube captions when available, or transcribe an audio/video file locally in your browser when captions are missing.</p></div>
-                  <label for="youtubeCaptionUrl" style="display:block;margin-top:12px">YOUTUBE VIDEO LINK</label>
-                  <input id="youtubeCaptionUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" style="width:100%;margin:7px 0 10px">
+                  <div class="upload-copy"><strong>▶ Import video or audio</strong><p class="muted small">Use YouTube captions, a CORS-enabled direct media URL, or transcribe an audio/video file locally in your browser.</p></div>
+                  <label for="youtubeCaptionUrl" style="display:block;margin-top:12px">VIDEO / AUDIO URL</label>
+                  <input id="youtubeCaptionUrl" type="url" inputmode="url" placeholder="YouTube link or direct .mp4 / .mp3 media URL" autocomplete="off" style="width:100%;margin:7px 0 10px">
                   <div class="upload-actions" style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button class="btn btn-primary" id="getYoutubeCaptions" type="button">Get captions</button>
+                    <button class="btn btn-primary" id="getYoutubeCaptions" type="button">Get captions / transcribe URL</button>
                     <button class="btn btn-outline" id="importYoutubeCaptions" type="button" disabled>Import into notes</button>
                   </div>
-                  <p class="muted small" id="youtubeCaptionStatus" role="status" aria-live="polite" style="margin-top:10px">Captions only — no audio transcription. The video must have captions available.</p>
+                  <p class="muted small" id="youtubeCaptionStatus" role="status" aria-live="polite" style="margin-top:10px">YouTube: imports published captions. Direct audio/video file URLs: Whisper transcribes locally if the host allows browser access (CORS).</p>
                   <label for="youtubeCaptionText" style="display:block;margin-top:10px">EDITABLE CAPTION TEXT</label>
                   <textarea id="youtubeCaptionText" rows="6" placeholder="Extracted captions or transcription will appear here..." style="width:100%;margin-top:7px" disabled></textarea>
                   <div class="vex-transcribe-divider"><span>OR TRANSCRIBE A FILE</span></div>
                   <div class="vex-transcribe-panel">
-                    <div class="vex-transcribe-copy"><strong>Local speech-to-text</strong><span>No Llama or API key. A small Whisper model downloads once to your browser when you start.</span></div>
+                    <div class="vex-transcribe-copy"><strong>Local speech-to-text</strong><span>No Llama or API key. Whisper Tiny downloads once to your browser, then transcribes on this device. Direct media URLs must allow browser access.</span></div>
                     <input id="vexMediaFile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.webm,.mp4,.mov" hidden>
                     <div class="vex-transcribe-actions">
                       <label class="btn btn-outline" for="vexMediaFile">Choose audio / video</label>
@@ -9688,48 +9688,67 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
     } catch (e) {}
     return '';
   }
+  function isDirectMedia(url, type) {
+    return /^\s*(audio|video)\//i.test(type || '') || /\.(mp4|m4v|mov|webm|mp3|wav|m4a|ogg|aac|flac)(?:$|[?#])/i.test(url);
+  }
+  function safePublicHttpsUrl(raw) {
+    var u = new URL(raw.trim());
+    if (u.protocol !== 'https:' || u.username || u.password) throw new Error('Use a public HTTPS media URL without a username or password.');
+    var h = u.hostname.toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) throw new Error('Private network URLs are not supported.');
+    return u;
+  }
+  async function getYoutube(id) {
+    status.textContent = 'Checking YouTube for published captions…';
+    var response = await fetch('/api/youtube-transcript', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoId: id })
+    });
+    var data = await response.json().catch(function () { return {}; });
+    if (!response.ok) throw new Error(data.error || 'No captions could be retrieved. This YouTube link needs available captions.');
+    var transcript = (data.transcript || '').trim();
+    if (!transcript) throw new Error('No readable captions were found for this YouTube video.');
+    output.value = transcript; output.disabled = false; importBtn.disabled = false;
+    status.textContent = 'YouTube captions loaded (' + (data.language || 'language not specified') + '). Review and edit them, then import into notes.';
+  }
+  async function getDirectMedia(raw) {
+    var u = safePublicHttpsUrl(raw);
+    status.textContent = 'Connecting to the media URL…';
+    var response;
+    try { response = await fetch(u.toString(), { method: 'GET', mode: 'cors', credentials: 'omit' }); }
+    catch (e) { throw new Error('This host blocks browser access (CORS), or the link is a webpage rather than a direct media file. Use a direct .mp4/.mp3 URL with CORS enabled, or upload the file.'); }
+    if (!response.ok) throw new Error('The media host returned HTTP ' + response.status + '. Check that the link is public and still available.');
+    var type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!isDirectMedia(u.pathname, type)) throw new Error('That link does not appear to be a direct audio/video file. YouTube links use captions; other video pages are not supported as direct media URLs.');
+    var blob = await response.blob();
+    if (!blob.size) throw new Error('The media URL returned an empty file.');
+    if (blob.size > 250 * 1024 * 1024) throw new Error('Media is over 250 MB. Please use a smaller file.');
+    var video = type.indexOf('video/') === 0 || /\.(mp4|m4v|mov|webm)(?:$|[?#])/i.test(u.pathname);
+    status.textContent = 'Media loaded. Starting local Whisper transcription…';
+    if (!window.VEXTranscribeFromBlob) throw new Error('The local Whisper engine is not ready. Refresh the page and try again.');
+    await window.VEXTranscribeFromBlob(blob, u.pathname.split('/').pop() || 'linked media', video);
+  }
 
   getBtn.addEventListener('click', async function () {
-    var id = videoId(urlInput.value);
-    if (!id || !/^[\w-]{11}$/.test(id)) {
-      status.textContent = 'Enter a valid YouTube video link.';
-      return;
-    }
-    getBtn.disabled = true;
-    importBtn.disabled = true;
-    output.disabled = true;
-    output.value = '';
-    status.textContent = 'Checking the video for available captions…';
+    var raw = urlInput.value.trim();
+    if (!raw) { status.textContent = 'Paste a YouTube link or a direct audio/video file URL.'; return; }
+    getBtn.disabled = true; importBtn.disabled = true; output.disabled = true; output.value = '';
     try {
-      var response = await fetch('/api/youtube-transcript', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videoId: id })
-      });
-      var data = await response.json().catch(function () { return {}; });
-      if (!response.ok) throw new Error(data.error || 'Could not retrieve captions for this video.');
-      var transcript = (data.transcript || '').trim();
-      if (!transcript) throw new Error('No readable captions were found for this video.');
-      output.value = transcript;
-      output.disabled = false;
-      importBtn.disabled = false;
-      status.textContent = 'Captions loaded (' + (data.language || 'language not specified') + '). Review and edit them, then import into notes.';
+      var id = videoId(raw);
+      if (id && /^[\w-]{11}$/.test(id)) await getYoutube(id);
+      else await getDirectMedia(raw);
     } catch (err) {
-      status.textContent = err && err.message ? err.message : 'Caption import failed. Try another video.';
-    } finally {
-      getBtn.disabled = false;
-    }
+      status.textContent = err && err.message ? err.message : 'Could not process this video/audio URL.';
+    } finally { getBtn.disabled = false; }
   });
 
   importBtn.addEventListener('click', function () {
     var transcript = output.value.trim();
     var notes = $('notesInput');
-    if (!transcript || !notes) {
-      status.textContent = 'There is no caption text to import yet.';
-      return;
-    }
+    if (!transcript || !notes) { status.textContent = 'There is no transcript text to import yet.'; return; }
     notes.value = notes.value.trim() ? notes.value.trim() + '\n\n' + transcript : transcript;
     notes.dispatchEvent(new Event('input', { bubbles: true }));
-    status.textContent = 'Captions added to your notes. You can now make flashcards or quizzes.';
+    status.textContent = 'Transcript added to your notes. You can now make flashcards or quizzes.';
     notes.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 })();
@@ -9762,11 +9781,11 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
   var runBtn=$('vexTranscribeFile'), status=$('vexTranscribeStatus');
   var output=$('youtubeCaptionText'), importBtn=$('importYoutubeCaptions');
   if(!fileInput||!runBtn||!status||!output) return;
-  var selected=null, asr=null, loading=null;
+  var selected=null, asr=null, loading=null, busy=false;
   fileInput.addEventListener('change',function(){
     selected=fileInput.files&&fileInput.files[0]||null;
     fileName.textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB':'No file selected';
-    runBtn.disabled=!selected;
+    runBtn.disabled=!selected||busy;
   });
   function setStatus(msg){status.textContent=msg;}
   async function loadModel(){
@@ -9795,28 +9814,30 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
     return new Promise(function(resolve,reject){
       var url=URL.createObjectURL(file), video=document.createElement('video');
       video.preload='auto';video.playsInline=true;video.muted=false;video.src=url;
-      var stream=null, recorder=null, chunks=[];
+      var stream=null, recorder=null, chunks=[], settled=false;
       function cleanup(){try{if(stream)stream.getTracks().forEach(function(t){t.stop();});}catch(e){}video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
+      function fail(err){if(settled)return;settled=true;cleanup();reject(err instanceof Error?err:new Error('Could not extract video audio. Try uploading MP3 or WAV.'));}
       video.onloadedmetadata=function(){
         var capture=video.captureStream||video.mozCaptureStream;
-        if(!capture){cleanup();reject(new Error('This browser cannot extract audio from video files. Please export the video audio as MP3 or WAV and upload that file.'));return;}
+        if(!capture){fail(new Error('This browser cannot extract audio from video files. Please upload the audio as MP3 or WAV.'));return;}
         try{
           stream=capture.call(video);
           var tracks=stream.getAudioTracks();
-          if(!tracks.length){cleanup();reject(new Error('No audio track was found in this video.'));return;}
+          if(!tracks.length){fail(new Error('No audio track was found in this video.'));return;}
+          if(!window.MediaRecorder){fail(new Error('This browser cannot record the video audio track. Upload MP3 or WAV instead.'));return;}
           var audioStream=new MediaStream(tracks);
           var mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
           recorder=new MediaRecorder(audioStream,{mimeType:mime});
           recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-          recorder.onerror=function(){cleanup();reject(new Error('Could not read the video audio. Try uploading an MP3 or WAV audio file.'));};
-          recorder.onstop=function(){var blob=new Blob(chunks,{type:'audio/webm'});cleanup();resolve(blob);};
+          recorder.onerror=function(){fail(new Error('Could not read the video audio. Try uploading MP3 or WAV.'));};
+          recorder.onstop=function(){if(settled)return;settled=true;var blob=new Blob(chunks,{type:'audio/webm'});cleanup();resolve(blob);};
           recorder.start(500);
-          video.play().catch(function(){cleanup();reject(new Error('Video playback was blocked. Try uploading its audio as MP3 or WAV.'));});
+          video.play().catch(function(){fail(new Error('Video playback was blocked. Upload the audio as MP3 or WAV.'));});
           video.onended=function(){if(recorder&&recorder.state!=='inactive')recorder.stop();};
           video.ontimeupdate=function(){if(video.duration&&video.currentTime>=video.duration-.15&&recorder&&recorder.state!=='inactive')recorder.stop();};
-        }catch(e){cleanup();reject(e);}
+        }catch(e){fail(e);}
       };
-      video.onerror=function(){cleanup();reject(new Error('This video format could not be opened. Try MP4 or upload audio separately.'));};
+      video.onerror=function(){fail(new Error('This video format could not be opened. Try MP4 or upload audio separately.'));};
       video.load();
     });
   }
@@ -9827,39 +9848,45 @@ body.light .recall-btn.good:not(.vex-drawer *) { color: color-mix(in srgb, var(-
     try{
       var buf=await blob.arrayBuffer();
       var decoded=await ctx.decodeAudioData(buf);
-      var channel=decoded.getChannelData(0);
+      var channels=Math.min(decoded.numberOfChannels,2), length=decoded.length;
+      var mixed=new Float32Array(length);
+      for(var c=0;c<channels;c++){
+        var ch=decoded.getChannelData(c);
+        for(var i=0;i<length;i++) mixed[i]+=ch[i]/channels;
+      }
       var targetRate=16000, ratio=decoded.sampleRate/targetRate;
-      var length=Math.floor(channel.length/ratio), mono=new Float32Array(length);
-      for(var i=0;i<length;i++) mono[i]=channel[Math.floor(i*ratio)];
+      var outLength=Math.floor(mixed.length/ratio), mono=new Float32Array(outLength);
+      for(var j=0;j<outLength;j++) mono[j]=mixed[Math.floor(j*ratio)];
       return {audio:mono,sampling_rate:targetRate};
     }finally{try{await ctx.close();}catch(e){}}
   }
-  runBtn.addEventListener('click',async function(){
-    if(!selected)return;
-    if(selected.size>250*1024*1024){setStatus('File is over 250 MB. Please choose a smaller file.');return;}
-    runBtn.disabled=true;fileInput.disabled=true;
-    if(importBtn)importBtn.disabled=true;
+  async function transcribeBlob(blob, filename, isVideo){
+    if(!blob||!blob.size) throw new Error('The media URL returned an empty file.');
+    if(blob.size>250*1024*1024) throw new Error('Media is over 250 MB. Please use a smaller file.');
+    busy=true;runBtn.disabled=true;fileInput.disabled=true;if(importBtn)importBtn.disabled=true;
     try{
-      var transcriber=await loadModel(), media=selected;
-      if(selected.type.indexOf('video/')===0||/\.(mp4|mov|m4v|webm|mkv)$/i.test(selected.name)){
-        setStatus('Extracting the audio track from your video…');
-        media=await videoToAudio(selected);
-      }
+      var transcriber=await loadModel(), media=blob;
+      if(isVideo){setStatus('Extracting the audio track from '+filename+'…');media=await videoToAudio(blob);}
       setStatus('Preparing audio for transcription…');
       var audio=await decodeAudio(media);
-      if(!audio.audio.length)throw new Error('No audio could be decoded from this file.');
+      if(!audio.audio.length)throw new Error('No audio could be decoded from this media.');
       var seconds=audio.audio.length/audio.sampling_rate;
-      if(seconds>7200)throw new Error('This file is longer than 2 hours. Please split it into shorter parts.');
-      setStatus('Transcribing '+Math.round(seconds/60)+' minute(s). Keep this tab open…');
+      if(seconds>7200)throw new Error('This media is longer than 2 hours. Please split it into shorter parts.');
+      setStatus('Transcribing '+Math.max(1,Math.round(seconds/60))+' minute(s). Keep this tab open…');
       var result=await transcriber(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:false});
       var transcript=(result&&result.text||'').trim();
-      if(!transcript)throw new Error('No speech was detected in this file.');
-      output.value=transcript;output.disabled=false;
-      if(importBtn)importBtn.disabled=false;
-      setStatus('Transcription complete. Review the text above, edit if needed, then tap Import into notes.');
-    }catch(err){
-      setStatus((err&&err.message?err.message:'Transcription failed.')+' Your file is processed in this browser; no VEX upload is used.');
-    }finally{runBtn.disabled=!selected;fileInput.disabled=false;}
+      if(!transcript)throw new Error('No speech was detected in this media.');
+      output.value=transcript;output.disabled=false;if(importBtn)importBtn.disabled=false;
+      setStatus('Transcription complete for '+filename+'. Review the text above, then tap Import into notes.');
+      return transcript;
+    }finally{busy=false;fileInput.disabled=false;runBtn.disabled=!selected;}
+  }
+  window.VEXTranscribeFromBlob=function(blob, filename, isVideo){return transcribeBlob(blob,filename||'linked media',!!isVideo);};
+  runBtn.addEventListener('click',async function(){
+    if(!selected||busy)return;
+    var isVideo=selected.type.indexOf('video/')===0||/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(selected.name);
+    try{await transcribeBlob(selected,selected.name,isVideo);}
+    catch(err){setStatus((err&&err.message?err.message:'Transcription failed.')+' Your file is processed in this browser; VEX does not upload it.');}
   });
 })();
 </script>
