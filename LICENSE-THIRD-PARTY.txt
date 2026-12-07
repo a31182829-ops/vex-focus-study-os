@@ -251,8 +251,10 @@ Copyright Mozilla Foundation and the pdf.js contributors.
 FONTS
 
 VEX.STUDY loads the DM Sans and Space Grotesk fonts from Google Fonts at runtime
-(https://fonts.google.com). They are not bundled in this repository. Both are
-licensed under the SIL Open Font License, Version 1.1
+(https://fonts.google.com). The Paper Notes tool also loads the Caveat, Kalam,
+Patrick Hand and Indie Flower fonts, but only when that tool is used. None of
+them are bundled in this repository. All are licensed under the SIL Open Font
+License, Version 1.1
 (https://openfontlicense.org), with copyright held by their respective authors.
 
 ================================================================================
