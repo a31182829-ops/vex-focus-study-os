@@ -8963,6 +8963,36 @@ html body .site-footer{animation:mRise .8s var(--m-ease) .3s backwards}
 body.light #study-paper .pp-label{color:#5f564d;opacity:1}
 body.light #study-paper .pp-seg button{border-color:rgba(116,85,64,.34);background:rgba(255,255,255,.7);color:#36281e}
 body.light #study-paper .pp-seg button[aria-pressed="true"]{border-color:#c4602b;background:rgba(234,146,83,.22)}
+
+/* Paper Notes — integrated VEX dark/amber form fields */
+#study-paper .paper-card{display:flex;flex-direction:column;gap:0;overflow:hidden}
+#study-paper .paper-card>label:not(.pp-check){display:block!important;width:100%;margin:18px 0 8px!important;color:var(--text, #f4e9df)!important;font-size:12px!important;font-weight:750!important;letter-spacing:.13em!important;line-height:1.35!important}
+#study-paper #paperTitle,
+#study-paper #paperText{
+  display:block!important;position:relative!important;float:none!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;margin:0!important;
+  border:1px solid rgba(234,146,83,.28)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025))!important;
+  color:var(--text, #f4e9df)!important;
+  -webkit-text-fill-color:var(--text, #f4e9df)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 18px rgba(0,0,0,.12)!important;
+  font-family:inherit!important;font-size:15px!important;font-weight:500!important;line-height:1.55!important;
+  outline:none!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+#study-paper #paperTitle{min-height:52px!important;padding:13px 15px!important}
+#study-paper #paperText{min-height:176px!important;height:176px!important;padding:15px!important;resize:vertical!important;line-height:1.65!important}
+#study-paper #paperTitle::placeholder,#study-paper #paperText::placeholder{color:rgba(226,211,198,.52)!important;-webkit-text-fill-color:rgba(226,211,198,.52)!important;opacity:1!important}
+#study-paper #paperTitle:focus,#study-paper #paperText:focus{border-color:var(--acc,#ea9253)!important;background:rgba(234,146,83,.055)!important;box-shadow:0 0 0 3px rgba(234,146,83,.13),0 8px 24px rgba(0,0,0,.16)!important}
+#study-paper .paper-card .pp-row{margin-top:16px!important}
+#study-paper .paper-card .pp-group{margin-top:20px!important}
+#study-paper .paper-card .pp-label{display:block;margin-bottom:9px!important}
+#study-paper .paper-card .pp-check{margin-top:18px!important}
+body.light #study-paper #paperTitle,body.light #study-paper #paperText{background:#fffaf5!important;color:#30251f!important;-webkit-text-fill-color:#30251f!important;border-color:rgba(155,100,65,.3)!important;box-shadow:inset 0 1px 2px rgba(70,40,20,.04)!important}
+body.light #study-paper #paperTitle::placeholder,body.light #study-paper #paperText::placeholder{color:rgba(75,58,45,.48)!important;-webkit-text-fill-color:rgba(75,58,45,.48)!important}
+body.light #study-paper #paperTitle:focus,body.light #study-paper #paperText:focus{border-color:#c4602b!important;box-shadow:0 0 0 3px rgba(196,96,43,.12)!important}
+@media(max-width:480px){#study-paper .paper-card{padding:16px!important}#study-paper #paperText{min-height:165px!important;height:165px!important}}
 </style>
 <script>
 /* VEX.STUDY - Paper Notes: turn notes into handwritten-style paper pages (PNG / PDF). Runs entirely on this device. */
