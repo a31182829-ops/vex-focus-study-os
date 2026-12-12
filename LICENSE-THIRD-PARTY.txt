@@ -12,6 +12,6 @@ Whisper Tiny model
 The ONNX repository provides browser-compatible ONNX weights based on the upstream Whisper Tiny model. The model is downloaded by the browser at runtime from Hugging Face; it is not bundled into this ZIP. The Transformers.js runtime is loaded from jsDelivr at runtime. Review the applicable library and hosting terms when changing versions or redistributing bundled copies.
 
 VEX.STUDY application source
-The VEX.STUDY application source notice in index.html identifies the app source as MIT-licensed. That app licence does not replace or override the separate third-party licence above. The VEX.STUDY name, logo, and project branding are not granted by the Whisper licence.
+The VEX.STUDY application source notice in index.html identifies the app source as proprietary software (all rights reserved). That proprietary notice does not replace or override the separate third-party licence above. The VEX.STUDY name, logo, and project branding are not granted by the Whisper licence.
 
 This notice is informational and is not legal advice. Keep this notice and the Apache-2.0 licence text with redistributed copies that include or use the Whisper model.

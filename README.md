@@ -25,12 +25,13 @@ https://vexstudyos.vercel.app/privacy
 
 ## License
 
-The VEX.STUDY source code is released under the [MIT License](LICENSE).
-Copyright (c) 2026 Aadi.
+VEX.STUDY is proprietary software. Copyright (c) 2026 Aadi. All rights
+reserved. See [LICENSE](LICENSE) for the full terms.
 
+- **Source code, design and assets:** you may not copy, modify, distribute,
+  sublicense or use them outside this app without written permission.
 - **Name, logo and videos:** the VEX.STUDY name, logo and intro videos in
-  `public/resources/` are not covered by the MIT License. Please use your own
-  name and artwork if you publish a modified version.
+  `public/resources/` are also protected.
 - **Third-party software and models:** WebLLM, pdf.js, the Llama 3.2 model and
   the fonts keep their own licences. See
   [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt).
