@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vexstudyos.vercel.app/sitemap.xml
+Sitemap: https://tfocus.vercel.app/sitemap.xml
