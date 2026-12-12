@@ -1,4 +1,4 @@
-# VEX.STUDY
+# GFOCUS
 
 A study app for students: focus timer, flashcards, quizzes, planner, progress
 tracking and an AI study helper that runs Llama 3.2 inside your own browser.
@@ -20,17 +20,17 @@ Vercel. The community reviews feature uses the serverless function in
 
 ## Privacy
 
-VEX.STUDY has no accounts and no ads. Read the full policy at
+GFOCUS has no accounts and no ads. Read the full policy at
 https://vexstudyos.vercel.app/privacy
 
 ## License
 
-VEX.STUDY is proprietary software. Copyright (c) 2026 Aadi. All rights
+GFOCUS is proprietary software. Copyright (c) 2026 Aadi. All rights
 reserved. See [LICENSE](LICENSE) for the full terms.
 
 - **Source code, design and assets:** you may not copy, modify, distribute,
   sublicense or use them outside this app without written permission.
-- **Name, logo and videos:** the VEX.STUDY name, logo and intro videos in
+- **Name, logo and videos:** the GFOCUS name, logo and intro videos in
   `public/resources/` are also protected.
 - **Third-party software and models:** WebLLM, pdf.js, the Llama 3.2 model and
   the fonts keep their own licences. See
@@ -38,5 +38,11 @@ reserved. See [LICENSE](LICENSE) for the full terms.
 
 ## Support
 
-Bugs, ideas and security reports: vexstudyos@gmail.com. Please report security
+Bugs, ideas and security reports: 01gfocus@gmail.com. Please report security
 problems privately by email rather than in a public issue.
+
+
+## Project layout
+- `main/` contains the main GFOCUS app and Vercel/Vite project files. Deploy this folder as the project root.
+- `reviews/index.html` is the standalone community reviews page source. A deployable copy is also included at `main/public/reviews/index.html`, so it is published at `/reviews/` with the main app.
+- The loading video is at `main/public/resources/1000029155.mp4`.
